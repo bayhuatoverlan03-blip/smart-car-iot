@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><title>Smart Car</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1c2333;--mu:#6b7488;--ac:#4f6df5;--ok:#1fa971;--bad:#e5484d;--bd:#e3e7f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10131c;--card:#1a1f2d;--tx:#e8ecf6;--mu:#8e98b0;--bd:#2a3145;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Arial,sans-serif;padding:16px}
+h1{font-size:20px;margin:0}.sub{color:var(--mu);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.sw{width:44px;height:24px;border-radius:12px;background:var(--bd);position:relative;cursor:pointer;border:0;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:23px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.val{font-weight:600;font-variant-numeric:tabular-nums}
+select,button.b{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font:inherit;cursor:pointer}
+.ico{font-size:26px;display:inline-block;width:34px;text-align:center}
+.bulb.on{filter:drop-shadow(0 0 8px #ffc800)}.bulb:not(.on){filter:grayscale(1);opacity:.5}
+@keyframes spin{to{transform:rotate(360deg)}}.wh{display:inline-block;font-size:34px}
+@keyframes pulse{50%{transform:scale(1.2)}}.heat.on{animation:pulse 1s infinite}
+.alerts div{padding:6px 8px;border-radius:8px;margin:4px 0;font-size:13px;background:rgba(229,72,77,.12);color:var(--bad)}
+.alerts div.i{background:rgba(31,169,113,.12);color:var(--ok)}
+.log{max-height:150px;overflow:auto;font-size:12px;color:var(--mu)}
+svg{width:100%;height:150px}.big{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;border-bottom:1px solid var(--bd);text-align:left}
+</style></head><body>
+<div class="top"><div><h1>🚗 Smart Car</h1><div class="sub">Автокөлік мониторингі · Бұлт: <span id="cloud">қосылуда…</span></div></div>
+<div><label>Режим <select id="mode"><option value="manual">Қолмен</option><option value="auto">Авто-қорғаныс</option></select></label>
+<button class="b" id="reset">Қалпына келтіру</button></div></div>
+<div class="grid">
+<div class="card"><h2>🏎 Спидометр</h2><svg viewBox="0 0 200 120" style="height:150px"><path d="M20 105A80 80 0 0 1 180 105" fill="none" stroke="var(--bd)" stroke-width="12" stroke-linecap="round"/><path id="arc" d="M20 105A80 80 0 0 1 180 105" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><g id="nd"><line x1="100" y1="105" x2="100" y2="40" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/></g><circle cx="100" cy="105" r="6" fill="var(--tx)"/><text id="sp" x="100" y="90" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor"></text></svg>
+<div class="row"><span><span class="wh" id="wh">🛞</span> Жүріс</span><span class="val" id="od"></span></div>
+<div class="row"><span>Қозғалтқыш</span><button class="sw" id="eng" aria-label="engine"></button></div></div>
+<div class="card"><h2>📡 Виртуалды датчиктер</h2>
+<div class="row"><span>🦶 Педаль (мақсатты жылдамдық)</span><span class="val" id="v1"></span></div><input type="range" id="tg" min="0" max="200">
+<div class="row"><span>⛽ Жанармай</span><span class="val" id="v2"></span></div><input type="range" id="fu" min="0" max="100">
+<div class="row"><span>🌡 Қозғалтқыш температурасы</span><span class="val" id="v3"></span></div><input type="range" id="tp" min="20" max="130">
+<div class="row"><span>🔋 Аккумулятор</span><span class="val" id="v4"></span></div><input type="range" id="bt" min="0" max="100"></div>
+<div class="card"><h2>🎛 Басқару</h2><div id="devs"></div><h2 style="margin-top:12px">🔔 Ескертулер</h2><div class="alerts" id="al"></div></div>
+<div class="card big"><h2>📈 Мониторинг</h2><svg id="ch" viewBox="0 0 600 150" preserveAspectRatio="none"></svg><div class="sub">— жылдамдық · -- температура · ··· жанармай</div></div>
+<div class="card big"><h2>🗂 Оқиғалар тарихы</h2><table><thead><tr><th>Уақыт</th><th>Оқиға</th></tr></thead><tbody id="hist"></tbody></table></div>
+</div>
+<script>
+const D=[["lights","💡","Фаралар"],["ac","❄️","Климат-бақылау"],["lock","🔒","Орталық құлып"],["cruise","🧭","Круиз-бақылау"]];
+const def=()=>({on:false,sp:0,tg:0,fu:60,tp:20,bt:80,odo:0,dev:{lights:false,ac:false,lock:true,cruise:false},mode:"manual",hist:[],log:[]});
+let S=def(),ref=null,tmr=null,al=[];
+const $=i=>document.getElementById(i),t=()=>new Date().toLocaleTimeString("kk-KZ"),C=(v,a,b)=>Math.max(a,Math.min(b,v));
+function save(){try{localStorage.setItem("car",JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(()=>{ref&&ref.set(S).catch(()=>{})},800)}
+function log(m){S.log.unshift([t(),m]);S.log=S.log.slice(0,30)}
+function guard(){const a=[];if(S.fu<10)a.push("⛽ Жанармай аз: "+Math.round(S.fu)+"%");if(S.tp>105)a.push("🔥 Қозғалтқыш қызып кетті: "+Math.round(S.tp)+"°C");if(S.bt<20)a.push("🔋 Аккумулятор заряды төмен: "+Math.round(S.bt)+"%");if(S.sp>120)a.push("⚠️ Жылдамдық шектен асты: "+Math.round(S.sp)+" км/сағ");
+if(S.mode==="auto"){if(S.tp>105&&S.tg>40){S.tg=40;log("Авто-қорғаныс: қызу, жылдамдық 40-қа шектелді")}if(S.fu<10&&S.tg>60){S.tg=60;log("Авто-қорғаныс: жанармай аз, эко-жылдамдық 60")}if(S.bt<20&&S.dev.ac){S.dev.ac=false;log("Авто-қорғаныс: аккумулятор үшін климат өшірілді")}if(S.sp>120&&S.tg>110){S.tg=110;log("Авто-қорғаныс: жылдамдық 110-ға шектелді")}}
+a.forEach(x=>{if(al.indexOf(x)<0)log("ЕСКЕРТУ: "+x)});al=a;const e=$("al");e.innerHTML="";(a.length?a:["Қауіп жоқ"]).forEach(x=>{const d=document.createElement("div");d.textContent=x;if(!a.length)d.className="i";e.append(d)})}
+function render(){const c=$("devs");c.innerHTML="";D.forEach(([k,i,n])=>{const r=document.createElement("div");r.className="row";const l=document.createElement("span");l.textContent=i+" "+n;const b=document.createElement("button");b.className="sw"+(S.dev[k]?" on":"");b.setAttribute("aria-label",n);b.onclick=()=>{S.dev[k]=!S.dev[k];if(k==="cruise"&&S.dev[k]){S.tg=Math.round(S.sp);log("Круиз: "+S.tg+" км/сағ")}log(n+(S.dev[k]?" қосылды":" өшірілді"));upd()};r.append(l,b);c.append(r)});
+$("eng").className="sw"+(S.on?" on":"");$("mode").value=S.mode;
+[["tg","tg","1"," км/сағ"],["fu","fu","2"," %"],["tp","tp","3"," °C"],["bt","bt","4"," %"]].forEach(([i,k,n,u])=>{$("v"+n).textContent=Math.round(S[k])+u;if(document.activeElement!==$(i))$(i).value=S[k]});
+$("sp").textContent=Math.round(S.sp)+" км/сағ";$("arc").setAttribute("stroke-dasharray",C(S.sp/200,0,1)*100+" 100");$("nd").setAttribute("transform","rotate("+(C(S.sp/200,0,1)*180-90)+" 100 105)");
+$("od").textContent=S.odo.toFixed(2)+" км";$("wh").style.animation=S.sp>1?"spin "+C(60/S.sp,.15,3)+"s linear infinite":"none";
+$("hist").innerHTML="";S.log.slice(0,8).forEach(([a,b])=>{const tr=document.createElement("tr"),x=document.createElement("td"),y=document.createElement("td");x.textContent=a;y.textContent=b;tr.append(x,y);$("hist").append(tr)});chart();guard()}
+function chart(){const h=S.hist,L=(k,mn,mx,st)=>h.length<2?"":"<polyline fill='none' stroke='"+st[0]+"' stroke-width='2' "+(st[1]?"stroke-dasharray='"+st[1]+"' ":"")+"points='"+h.map((r,i)=>(i*600/(h.length-1)).toFixed(1)+","+(145-(r[k]-mn)/(mx-mn)*140).toFixed(1)).join(" ")+"'/>";
+$("ch").innerHTML="<rect width='600' height='150' fill='none' stroke='#8e98b0' stroke-opacity='.3'/>"+L("sp",0,200,["#4f6df5"])+L("tp",20,130,["#e5484d","6 4"])+L("fu",0,100,["#1fa971","2 4"])}
+function upd(){render();save()}
+$("eng").onclick=()=>{if(!S.on&&S.fu<=0){log("Жанармай жоқ: қозғалтқыш қосылмады");return upd()}S.on=!S.on;if(!S.on){S.tg=0;S.dev.cruise=false}log("Қозғалтқыш "+(S.on?"қосылды":"өшірілді"));upd()};
+$("mode").onchange=e=>{S.mode=e.target.value;log("Режим: "+S.mode);upd()};
+[["tg","tg"],["fu","fu"],["tp","tp"],["bt","bt"]].forEach(([i,k])=>$(i).oninput=e=>{S[k]=+e.target.value;if(k==="tg"&&S.on)S.dev.cruise=false;if(k==="tg"&&!S.on){S.tg=0;e.target.value=0}upd()});
+$("reset").onclick=()=>{S=def();al=[];upd()};
+setInterval(()=>{if(S.on&&S.fu>0){S.sp+=(S.tg-S.sp)*.25;S.fu=Math.max(0,S.fu-(.002+S.sp*.0006));S.odo+=S.sp/3600*1;S.tp+=((60+S.sp*.35)-S.tp)*.05;S.bt=Math.min(100,S.bt+.02)}
+else{if(S.on&&S.fu<=0){S.on=false;S.tg=0;log("Жанармай таусылды, қозғалтқыш тоқтады")}S.sp*=.8;if(S.sp<1)S.sp=0;S.tp+=(20-S.tp)*.03;if(S.dev.lights)S.bt=Math.max(0,S.bt-.02)}
+if(S.dev.ac&&S.on)S.fu=Math.max(0,S.fu-.001);S.hist.push({sp:S.sp,tp:S.tp,fu:S.fu});S.hist=S.hist.slice(-40);render()},1000);
+setInterval(save,10000);
+try{const x=localStorage.getItem("car");if(x)S=Object.assign(def(),JSON.parse(x))}catch(e){}
+render();
+(async()=>{try{const db=await claude.use("db");if(!db){$("cloud").textContent="офлайн (localStorage)";return}
+ref=db.doc("car/state");const sn=await ref.get();if(sn.exists)S=Object.assign(def(),sn.data());$("cloud").textContent="қосылды ✓ (бұлттық дерекқор)";log("Бұлтпен байланыс орнатылды");render()}
+catch(e){$("cloud").textContent="офлайн (localStorage)"}})();
+</script></body></html>
